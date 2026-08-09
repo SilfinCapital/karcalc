@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auction Vehicle Flip Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .metric-card { background: #ffffff; border-left: 5px solid #0d6efd; }
+        .metric-title { font-size: 0.85rem; text-transform: uppercase; color: #6c757d; font-weight: 600; }
+        .metric-value { font-size: 1.8rem; font-weight: 700; color: #212529; }
+        .badge-custom { font-size: 0.8rem; padding: 6px 12px; border-radius: 20px; }
+    </style>
+</head>
+<body class="py-4">
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0"><i class="fa-solid fa-car text-primary me-2"></i>Auction Vehicle Flip Calculator</h2>
+            <p class="text-muted small mb-0">Calculate exact landed costs, Burchmores fees, and maximum hammer bids across exit strategies.</p>
+        </div>
+        <span class="badge bg-primary fs-6 px-3 py-2"><i class="fa-solid fa-calculator me-1"></i> Real-time Dashboard</span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Controls -->
+        <div class="col-lg-3">
+            <div class="card p-3 mb-3">
+                <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-sliders me-2"></i>Auction Fees & Rules</h5>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Admin Fee (excl. VAT) [R]</label>
+                    <input type="number" id="adminFee" class="form-control" value="2500" step="250">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Buyer's Commission (%)</label>
+                    <input type="number" id="buyerCommission" class="form-control" value="6" step="0.5">
+                    <div class="form-text">Charged on the hammer bid, excl. VAT.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">VAT Rate (%)</label>
+                    <input type="number" id="vatRate" class="form-control" value="15" step="0.5">
+                </div>
+            </div>
+
+            <div class="card p-3">
+                <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-wrench me-2"></i>Vehicle Reserve</h5>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Reconditioning Cost [R]</label>
+                    <input type="number" id="recondCost" class="form-control" value="8500" step="500">
+                    <div class="form-text">Paint, mechanical repairs, detailing & transport.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Calculators -->
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <!-- Strategy 1: Trade 10% -->
+                <div class="col-md-6">
+                    <div class="card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold text-primary mb-0">1. Quick Trade Flip (10% ROI)</h5>
+                            <span class="badge bg-light text-dark border">e.g. WeBuyCars Cash Offer</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Expected Trade Buyout Price [R]</label>
+                            <input type="number" id="tradePrice10" class="form-control form-control-lg fw-bold" value="225000" step="2500">
+                        </div>
+                        <div class="mt-auto pt-3 border-top">
+                            <div class="metric-title">Max Hammer Bid</div>
+                            <div class="metric-value text-primary" id="maxHammer10">R 0.00</div>
+                            <div class="d-flex justify-content-between text-muted small mt-2">
+                                <span>Landed Cost: <strong id="landed10">R 0</strong></span>
+                                <span>Target Profit: <strong id="profit10">R 0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 2: Trade 15% -->
+                <div class="col-md-6">
+                    <div class="card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold text-success mb-0">2. Quick Trade Flip (15% ROI)</h5>
+                            <span class="badge bg-light text-dark border">e.g. Higher Margin Buyout</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Expected Trade Buyout Price [R]</label>
+                            <input type="number" id="tradePrice15" class="form-control form-control-lg fw-bold" value="225000" step="2500">
+                        </div>
+                        <div class="mt-auto pt-3 border-top">
+                            <div class="metric-title">Max Hammer Bid</div>
+                            <div class="metric-value text-success" id="maxHammer15">R 0.00</div>
+                            <div class="d-flex justify-content-between text-muted small mt-2">
+                                <span>Landed Cost: <strong id="landed15">R 0</strong></span>
+                                <span>Target Profit: <strong id="profit15">R 0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 3: Private Retail -->
+                <div class="col-md-12">
+                    <div class="card p-4">
+                        <h5 class="fw-bold text-dark mb-3">3. Private Retail Sale Target</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Expected Retail Resale Price [R]</label>
+                                <input type="number" id="retailPrice" class="form-control fw-bold" value="270000" step="2500">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Target Gross Profit [R]</label>
+                                <input type="number" id="retailProfitTarget" class="form-control fw-bold" value="30000" step="1000">
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="metric-title">Max Hammer Bid (Private Retail)</div>
+                                <div class="metric-value text-dark" id="maxHammerRetail">R 0.00</div>
+                            </div>
+                            <div class="text-end text-muted small">
+                                <div>Total Landed Cost: <strong id="landedRetail">R 0</strong></div>
+                                <div>Target Margin: <strong id="retailRoi">0%</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Bid Checker -->
+            <div class="card p-4 bg-white border-top border-4 border-warning">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-gavel me-2 text-warning"></i>Live Auction Bid Checker</h5>
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Active Live Hammer Bid [R]</label>
+                        <input type="number" id="liveBid" class="form-control form-control-lg text-warning-emphasis fw-bold" value="160000" step="2500">
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row text-center border-start ps-3">
+                            <div class="col-4">
+                                <div class="metric-title">Auction Invoice (Incl. VAT)</div>
+                                <div class="fs-5 fw-bold" id="liveInvoice">R 0</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="metric-title">Total Landed Cost</div>
+                                <div class="fs-5 fw-bold" id="liveLanded">R 0</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="metric-title">Profit @ Trade Price</div>
+                                <div class="fs-5 fw-bold" id="liveTradeProfit">R 0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatZAR(amount) {
+        return 'R ' + Math.max(0, amount).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+        const adminFee = parseFloat(document.getElementById('adminFee').value) || 0;
+        const commissionRate = (parseFloat(document.getElementById('buyerCommission').value) || 0) / 100;
+        const vatRate = (parseFloat(document.getElementById('vatRate').value) || 0) / 100;
+        const recondCost = parseFloat(document.getElementById('recondCost').value) || 0;
+
+        // Strategy 1: 10% ROI
+        const trade10 = parseFloat(document.getElementById('tradePrice10').value) || 0;
+        const landed10 = trade10 / 1.10;
+        const invoice10 = landed10 - recondCost;
+        const preVat10 = invoice10 / (1 + vatRate);
+        const hammer10 = (preVat10 - adminFee) / (1 + commissionRate);
+        
+        document.getElementById('maxHammer10').innerText = formatZAR(hammer10);
+        document.getElementById('landed10').innerText = formatZAR(landed10);
+        document.getElementById('profit10').innerText = formatZAR(trade10 - landed10);
+
+        // Strategy 2: 15% ROI
+        const trade15 = parseFloat(document.getElementById('tradePrice15').value) || 0;
+        const landed15 = trade15 / 1.15;
+        const invoice15 = landed15 - recondCost;
+        const preVat15 = invoice15 / (1 + vatRate);
+        const hammer15 = (preVat15 - adminFee) / (1 + commissionRate);
+
+        document.getElementById('maxHammer15').innerText = formatZAR(hammer15);
+        document.getElementById('landed15').innerText = formatZAR(landed15);
+        document.getElementById('profit15').innerText = formatZAR(trade15 - landed15);
+
+        // Strategy 3: Retail
+        const retailPrice = parseFloat(document.getElementById('retailPrice').value) || 0;
+        const retailProfit = parseFloat(document.getElementById('retailProfitTarget').value) || 0;
+        const landedRetail = retailPrice - retailProfit;
+        const invoiceRetail = landedRetail - recondCost;
+        const preVatRetail = invoiceRetail / (1 + vatRate);
+        const hammerRetail = (preVatRetail - adminFee) / (1 + commissionRate);
+
+        document.getElementById('maxHammerRetail').innerText = formatZAR(hammerRetail);
+        document.getElementById('landedRetail').innerText = formatZAR(landedRetail);
+        document.getElementById('retailRoi').innerText = landedRetail > 0 ? ((retailProfit / landedRetail) * 100).toFixed(1) + '%' : '0%';
+
+        // Live Bid Checker
+        const liveBid = parseFloat(document.getElementById('liveBid').value) || 0;
+        const liveCommission = liveBid * commissionRate;
+        const liveInvoice = (liveBid + liveCommission + adminFee) * (1 + vatRate);
+        const liveLanded = liveInvoice + recondCost;
+        const liveTradeProfit = trade10 - liveLanded;
+
+        document.getElementById('liveInvoice').innerText = formatZAR(liveInvoice);
+        document.getElementById('liveLanded').innerText = formatZAR(liveLanded);
+        
+        const liveProfitEl = document.getElementById('liveTradeProfit');
+        liveProfitEl.innerText = formatZAR(liveTradeProfit);
+        liveProfitEl.className = liveTradeProfit >= 0 ? "fs-5 fw-bold text-success" : "fs-5 fw-bold text-danger";
+    }
+
+    // Attach listeners
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', calculate);
+    });
+
+    // Run on page load
+    window.onload = calculate;
+</script>
+
+</body>
+</html>
